@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FARO — Sistema Operativo Financiero Personal</title>
+  
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+  
+  <!-- PWA Setup -->
+  <meta name="theme-color" content="#0F172A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+
+  <!-- Web App Outer Container (Simulates a Mobile Device if on Desktop) -->
+  <div class="app-container">
+    
+    <!-- Header Block -->
+    <header class="app-header" id="appHeader">
+      <div class="logo-area">
+        <span class="logo-dot"></span>
+        <h1 class="logo-text">FARO</h1>
+      </div>
+      <div class="header-action" id="headerProfileBtn">
+        <div class="avatar">U</div>
+      </div>
+    </header>
+
+    <!-- Scrollable Content Area -->
+    <main class="app-content" id="appContent">
+      
+      <!-- ONBOARDING SCREEN (Conditional Overlay/View) -->
+      <section id="view-onboarding" class="view onboarding-container hidden">
+        <div class="onboarding-card">
+          <div class="onboarding-steps-indicator">
+            <span class="step-dot active" data-step="1"></span>
+            <span class="step-dot" data-step="2"></span>
+            <span class="step-dot" data-step="3"></span>
+          </div>
+          
+          <!-- Step 1: Currency & Savings Goal -->
+          <div class="onboarding-step" id="onboarding-step-1">
+            <h2>Bienvenido a FARO</h2>
+            <p class="subtitle">Diseñemos tu sistema de previsibilidad financiera.</p>
+            
+            <div class="form-group">
+              <label for="ob-currency">Moneda Base de Consolidación</label>
+              <select id="ob-currency" class="form-control">
+                <option value="USD">Dólares (USD)</option>
+                <option value="ARS">Pesos Argentinos (ARS)</option>
+                <option value="EUR">Euros (EUR)</option>
+                <option value="MXN">Pesos Mexicanos (MXN)</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="ob-savings-goal">Objetivo de Ahorro Mensual</label>
+              <div class="input-with-suffix">
+                <input type="number" id="ob-savings-goal" class="form-control" value="300" min="0">
+                <span class="suffix-label">USD</span>
+              </div>
+              <small class="helper-text">Dinero que separarás antes de gastar.</small>
+            </div>
+            
+            <button class="btn btn-primary" id="btn-ob-next-1">Continuar</button>
+          </div>
+
+          <!-- Step 2: Income & Fixed Obligations -->
+          <div class="onboarding-step hidden" id="onboarding-step-2">
+            <h2>Flujos Mensuales</h2>
+            <p class="subtitle">Tus ingresos previsibles y obligaciones ineludibles.</p>
+            
+            <div class="form-group">
+              <label for="ob-income">Ingreso Recurrente Estimado</label>
+              <div class="input-with-suffix">
+                <input type="number" id="ob-income" class="form-control" value="2500" min="0">
+                <span class="suffix-label">USD</span>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label for="ob-rent">Alquiler / Hipoteca (Obligación)</label>
+              <div class="input-with-suffix">
+                <input type="number" id="ob-rent" class="form-control" value="800" min="0">
+                <span class="suffix-label">USD</span>
+              </div>
+            </div>
+            
+            <div class="btn-group">
+              <button class="btn btn-secondary" id="btn-ob-prev-2">Atrás</button>
+              <button class="btn btn-primary" id="btn-ob-next-2">Continuar</button>
+            </div>
+          </div>
+
+          <!-- Step 3: Cash & Initial Accounts -->
+          <div class="onboarding-step hidden" id="onboarding-step-3">
+            <h2>Tus Cuentas</h2>
+            <p class="subtitle">¿Dónde está guardado tu dinero líquido hoy?</p>
+            
+            <div class="form-group">
+              <label for="ob-account-name">Nombre de Cuenta Principal</label>
+              <input type="text" id="ob-account-name" class="form-control" value="Banco Principal">
+            </div>
+            
+            <div class="form-group">
+              <label for="ob-account-balance">Saldo Inicial</label>
+              <div class="input-with-suffix">
+                <input type="number" id="ob-account-balance" class="form-control" value="1200" min="0">
+                <span class="suffix-label">USD</span>
+              </div>
+              <small class="helper-text">Tu saldo disponible real del banco.</small>
+            </div>
+            
+            <div class="btn-group">
+              <button class="btn btn-secondary" id="btn-ob-prev-3">Atrás</button>
+              <button class="btn btn-primary" id="btn-ob-finish">Comenzar Operaciones</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1. DASHBOARD VIEW -->
+      <section id="view-dashboard" class="view">
+        <!-- Hero Metrics Card -->
+        <div class="hero-card">
+          <button class="hero-add-btn" id="btn-hero-add-movement" title="Cargar gasto diario">+</button>
+          <div class="hero-label">DISPONIBLE HOY <span class="badge badge-live">VIVO</span></div>
+          <div class="hero-amount" id="dash-available">$1,400.00</div>
+          <div class="hero-subtext">Dinero real libre de obligaciones y ahorros</div>
+          
+          <div class="hero-breakdown">
+            <div class="breakdown-item">
+              <span class="breakdown-label">Comprometido</span>
+              <span class="breakdown-value text-red" id="dash-committed">$800.00</span>
+            </div>
+            <div class="breakdown-item border-left">
+              <span class="breakdown-label">Ahorro Objetivo</span>
+              <span class="breakdown-value text-purple" id="dash-savings">$300.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alert Container -->
+        <div class="alert-section hidden" id="dash-alert-container">
+          <div class="alert-card alert-critical">
+            <div class="alert-icon">⚠️</div>
+            <div class="alert-body">
+              <h4 class="alert-title">Tensión Financiera Detectada</h4>
+              <p class="alert-desc" id="dash-alert-text">Tu saldo proyectado caerá a -$50.00 el 15/Jul por pago de compromiso.</p>
+              <button class="btn btn-alert-cta" id="btn-alert-action">Revisar Plan</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Next Event Widget (Multiple Obligations) -->
+        <div class="widget-card">
+          <div class="widget-header">
+            <h3>Próximas Obligaciones</h3>
+            <span class="widget-subtitle">Vencimientos más cercanos</span>
+          </div>
+          <div id="dash-obligations-container" class="dashboard-obligations-list">
+            <!-- Rendered dynamically (up to 3 obligations) -->
+          </div>
+        </div>
+
+        <!-- Cash Flow Projection Widget -->
+        <div class="widget-card">
+          <div class="widget-header">
+            <h3>Flujo Proyectado (30 Días)</h3>
+            <span class="widget-subtitle">Evolución de disponible</span>
+          </div>
+          <div class="projection-graph-container">
+            <!-- Sparkline/Micro graph rendered via canvas or SVG -->
+            <div class="micro-graph-placeholder" id="projection-graph-wrapper">
+              <canvas id="projectionChart" class="projection-chart"></canvas>
+            </div>
+            <div class="graph-legend">
+              <span class="legend-start" id="legend-start-date">Hoy</span>
+              <span class="legend-mid text-red" id="legend-alert-date">Alerta 15/Jul</span>
+              <span class="legend-end" id="legend-end-date">En 30 días</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. PAGOS VIEW -->
+      <section id="view-pagos" class="view hidden">
+        <div class="pagos-header-card">
+          <span class="pagos-header-label">PAGOS PENDIENTES</span>
+          <span class="pagos-header-count" id="pagos-pending-count">0 por pagar</span>
+        </div>
+
+        <div class="segmented-control pagos-filter-control">
+          <button class="segment-btn active" data-pagos-filter="pending">Pendientes</button>
+          <button class="segment-btn" data-pagos-filter="paid">Pagados</button>
+          <button class="segment-btn" data-pagos-filter="all">Todos</button>
+        </div>
+
+        <div class="plan-items-list" id="pagosListContainer">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
+
+      <!-- 3. PLAN VIEW (Ingresos, Egresos) -->
+      <section id="view-plan" class="view hidden">
+        
+        <!-- Toggle section buttons -->
+        <div class="segmented-control">
+          <button class="segment-btn active" data-target="plan-ingresos">Ingresos</button>
+          <button class="segment-btn" data-target="plan-egresos">Egresos</button>
+        </div>
+
+        <!-- Section 3A: Ingresos -->
+        <div class="plan-sub-section" id="plan-ingresos">
+          <!-- Totals summary card -->
+          <div class="plan-totals-card plan-totals-income">
+            <span class="plan-totals-label">INGRESOS TOTALES</span>
+            <span class="plan-totals-amount" id="plan-total-ingresos">$0.00</span>
+            <span class="plan-totals-sub" id="plan-ingresos-count">0 fuentes de ingreso</span>
+          </div>
+
+          <div class="section-title-row" style="margin-top: 20px;">
+            <h3>Mis Ingresos</h3>
+            <button class="btn btn-icon-text btn-sm" id="btn-add-ingreso">
+              <span>+ Nuevo</span>
+            </button>
+          </div>
+          <div class="plan-items-list" id="ingresosListContainer">
+            <!-- Render dynamically -->
+          </div>
+        </div>
+
+        <!-- Section 3B: Egresos -->
+        <div class="plan-sub-section hidden" id="plan-egresos">
+          <!-- AI Advice Banner -->
+          <div class="ai-advice-banner" id="aiAdviceBanner">
+            <div class="advice-header">
+              <span class="advice-sparkle">✨</span>
+              <h4>Asistente IA Faro</h4>
+            </div>
+            <p class="advice-intro">¿Necesitas optimizar tu plan o resolver una alerta de tensión?</p>
+            <button class="btn btn-primary btn-sm btn-advice" id="btn-get-ai-advice">Consejo Financiero</button>
+          </div>
+
+          <!-- Totals summary card -->
+          <div class="plan-totals-card plan-totals-expense" style="margin-top: 20px;">
+            <span class="plan-totals-label">EGRESOS TOTALES</span>
+            <span class="plan-totals-amount" id="plan-total-egresos">$0.00</span>
+            <span class="plan-totals-sub" id="plan-egresos-count">0 egresos registrados</span>
+          </div>
+
+          <div class="section-title-row" style="margin-top: 20px;">
+            <h3>Mis Egresos</h3>
+            <button class="btn btn-icon-text btn-sm" id="btn-add-egreso">
+              <span>+ Nuevo</span>
+            </button>
+          </div>
+          <div class="plan-items-list" id="egresosListContainer">
+            <!-- Render dynamically -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- 4. PATRIMONIO VIEW -->
+      <section id="view-patrimonio" class="view hidden">
+        <!-- Net Worth Dashboard -->
+        <div class="networth-card">
+          <div class="networth-label">PATRIMONIO NETO</div>
+          <div class="networth-amount" id="pat-net-worth">$1,500.00</div>
+          <div class="networth-subtext">Activos Líquidos + Inversiones consolidadas</div>
+        </div>
+
+        <!-- Accounts Subsection -->
+        <div class="pat-section">
+          <div class="section-title-row">
+            <h3>Cuentas Líquidas</h3>
+            <button class="btn btn-icon-text btn-sm" id="btn-add-account">
+              <span>+ Añadir</span>
+            </button>
+          </div>
+          <div class="accounts-list" id="accountsListContainer">
+            <!-- Render dynamically -->
+          </div>
+        </div>
+
+        <!-- Investment Positions Subsection -->
+        <div class="pat-section">
+          <div class="section-title-row">
+            <h3>Inversiones Pasivas</h3>
+            <button class="btn btn-icon-text btn-sm" id="btn-add-investment">
+              <span>+ Añadir</span>
+            </button>
+          </div>
+          <div class="investments-list" id="investmentsListContainer">
+            <!-- Render dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. CONFIGURACIÓN VIEW -->
+      <section id="view-configuracion" class="view hidden">
+        <div class="widget-card">
+          <h3>Ajustes Generales</h3>
+          
+          <div class="form-group">
+            <label for="cfg-currency">Moneda Base Global</label>
+            <select id="cfg-currency" class="form-control">
+              <option value="USD">Dólares (USD)</option>
+              <option value="ARS">Pesos Argentinos (ARS)</option>
+              <option value="EUR">Euros (EUR)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="cfg-savings-goal">Ahorro Objetivo Mensual</label>
+            <input type="number" id="cfg-savings-goal" class="form-control">
+          </div>
+
+          <button class="btn btn-primary" id="btn-save-settings">Guardar Cambios</button>
+        </div>
+
+        <!-- Categories Manager -->
+        <div class="widget-card">
+          <div class="section-title-row">
+            <h3>Categorías</h3>
+            <button class="btn btn-icon-text btn-sm" id="btn-add-category">
+              <span>+ Nueva</span>
+            </button>
+          </div>
+          <div class="categories-grid" id="categoriesGrid">
+            <!-- Dynamic Category List -->
+          </div>
+        </div>
+
+        <!-- Reset Button -->
+        <div style="margin-top: 2rem; padding: 0 1rem;">
+          <button class="btn btn-danger btn-block" id="btn-reset-data">Restablecer Datos de Fábrica</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Floating Action Buttons (Dashboard only) -->
+    <button class="fab-chat hidden" id="fabChatBtn" title="Registrar movimiento">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+    </button>
+    <button class="fab-simulator hidden" id="fabSimulatorBtn" title="Abrir Simulador">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+    </button>
+
+    <!-- Bottom Navigation Bar (Fixed Tab Bar) -->
+    <nav class="app-navbar" id="appNavbar">
+      <button class="nav-item active" data-tab="dashboard">
+        <span class="nav-icon">
+          <svg class="nav-svg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </span>
+        <span class="nav-label">Inicio</span>
+      </button>
+      <button class="nav-item" data-tab="pagos">
+        <span class="nav-icon">
+          <svg class="nav-svg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        </span>
+        <span class="nav-label">Pagos</span>
+      </button>
+      <button class="nav-item" data-tab="plan">
+        <span class="nav-icon">
+          <svg class="nav-svg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </span>
+        <span class="nav-label">Plan</span>
+      </button>
+      <button class="nav-item" data-tab="patrimonio">
+        <span class="nav-icon">
+          <svg class="nav-svg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </span>
+        <span class="nav-label">Patrimonio</span>
+      </button>
+      <button class="nav-item" data-tab="configuracion">
+        <span class="nav-icon">
+          <svg class="nav-svg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </span>
+        <span class="nav-label">Config</span>
+      </button>
+    </nav>
+    <!-- POPUP MODALS FOR ADDING items (Reuses visual styles) -->
+  
+  <!-- Add Account Modal -->
+  <div class="modal-overlay hidden" id="modal-account">
+    <div class="modal-card">
+      <h3>Nueva Cuenta</h3>
+      <div class="form-group">
+        <label for="acc-name">Nombre</label>
+        <input type="text" id="acc-name" class="form-control" placeholder="Ej. Tarjeta Galicia">
+      </div>
+      <div class="form-group">
+        <label for="acc-type">Tipo</label>
+        <select id="acc-type" class="form-control">
+          <option value="bank">Banco / Corriente</option>
+          <option value="cash">Efectivo / Billetera</option>
+          <option value="investment">Bróker / Inversiones</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="acc-balance">Saldo Inicial</label>
+        <input type="number" id="acc-balance" class="form-control" value="0">
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-secondary btn-sm" id="btn-acc-close">Cancelar</button>
+        <button class="btn btn-primary btn-sm" id="btn-acc-save">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Investment Modal -->
+  <div class="modal-overlay hidden" id="modal-investment">
+    <div class="modal-card">
+      <h3>Nueva Posición Inversión</h3>
+      <div class="form-group">
+        <label for="inv-name">Nombre / Activo</label>
+        <input type="text" id="inv-name" class="form-control" placeholder="Ej. SPY ETF, Cedear Apple">
+      </div>
+      <div class="form-group">
+        <label for="inv-invested">Monto Invertido (Costo)</label>
+        <input type="number" id="inv-invested" class="form-control" value="500">
+      </div>
+      <div class="form-group">
+        <label for="inv-value">Valor Actual (Mercado)</label>
+        <input type="number" id="inv-value" class="form-control" value="550">
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-secondary btn-sm" id="btn-inv-close">Cancelar</button>
+        <button class="btn btn-primary btn-sm" id="btn-inv-save">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Nuevo Ingreso -->
+  <div class="modal-overlay hidden" id="modal-ingreso">
+    <div class="modal-card">
+      <h3>💰 Nuevo Ingreso</h3>
+      <div class="form-group">
+        <label for="ing-name">Descripción</label>
+        <input type="text" id="ing-name" class="form-control" placeholder="Ej. Sueldo Empresa, Clase Particular">
+      </div>
+      <div class="form-group">
+        <label for="ing-amount">Monto</label>
+        <input type="number" id="ing-amount" class="form-control" placeholder="0.00" min="0">
+      </div>
+      <div class="form-group">
+        <label for="ing-category">Categoría</label>
+        <select id="ing-category" class="form-control">
+          <option value="sueldo">💼 Sueldo</option>
+          <option value="aguinaldo">🎁 Aguinaldo</option>
+          <option value="emprendimiento">🚀 Emprendimiento</option>
+          <option value="clases">📚 Clases / Freelance</option>
+          <option value="otro">📌 Otro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="ing-recurrence">Recurrencia</label>
+        <select id="ing-recurrence" class="form-control">
+          <option value="monthly">📅 Mensual</option>
+          <option value="quarterly">📅 Trimestral</option>
+          <option value="semiannual">📅 Semestral</option>
+          <option value="annual">📅 Anual</option>
+          <option value="sporadic">⚡ Esporádico</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="ing-currency">Moneda</label>
+        <select id="ing-currency" class="form-control">
+          <option value="ARS">🇦🇷 Pesos (ARS)</option>
+          <option value="USD">🇺🇸 Dólar (USD)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="ing-effective-date">Fecha Efectiva</label>
+        <input type="date" id="ing-effective-date" class="form-control">
+        <small class="helper-text">Cuándo se acredita este ingreso en tu cuenta.</small>
+      </div>
+      <div class="form-group">
+        <label for="ing-account">Cuenta Destino</label>
+        <select id="ing-account" class="form-control">
+          <!-- Populated dynamically -->
+        </select>
+        <small class="helper-text">Dónde ingresa el dinero (banco o efectivo).</small>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-secondary btn-sm" id="btn-ing-close">Cancelar</button>
+        <button class="btn btn-primary btn-sm" id="btn-ing-save">Guardar Ingreso</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Nuevo Egreso -->
+  <div class="modal-overlay hidden" id="modal-egreso">
+    <div class="modal-card">
+      <h3>💸 Nuevo Egreso</h3>
+      <div class="form-group">
+        <label for="egr-name">Descripción</label>
+        <input type="text" id="egr-name" class="form-control" placeholder="Ej. Alquiler, Netflix, Luz">
+      </div>
+      <div class="form-group">
+        <label for="egr-amount">Monto</label>
+        <input type="number" id="egr-amount" class="form-control" placeholder="0.00" min="0">
+      </div>
+      <div class="form-group">
+        <label for="egr-category">Categoría</label>
+        <select id="egr-category" class="form-control">
+          <option value="vivienda">🏠 Vivienda / Alquiler</option>
+          <option value="servicios">⚡ Servicios / Facturas</option>
+          <option value="suscripciones">📱 Suscripciones</option>
+          <option value="transporte">🚗 Transporte</option>
+          <option value="alimentacion">🍔 Alimentación</option>
+          <option value="salud">🏥 Salud</option>
+          <option value="educacion">📚 Educación</option>
+          <option value="entretenimiento">🎬 Entretenimiento</option>
+          <option value="cuotas">💳 Cuotas / Deudas</option>
+          <option value="otro">📌 Otro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="egr-recurrence">Recurrencia</label>
+        <select id="egr-recurrence" class="form-control">
+          <option value="monthly">📅 Mensual</option>
+          <option value="quarterly">📅 Trimestral</option>
+          <option value="semiannual">📅 Semestral</option>
+          <option value="annual">📅 Anual</option>
+          <option value="sporadic">⚡ Esporádico</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="egr-currency">Moneda</label>
+        <select id="egr-currency" class="form-control">
+          <option value="ARS">🇦🇷 Pesos (ARS)</option>
+          <option value="USD">🇺🇸 Dólar (USD)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="egr-due-date">Fecha de Vencimiento</label>
+        <input type="date" id="egr-due-date" class="form-control">
+        <small class="helper-text">Cuándo vence este pago.</small>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-secondary btn-sm" id="btn-egr-close">Cancelar</button>
+        <button class="btn btn-primary btn-sm" id="btn-egr-save">Guardar Egreso</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Commitment Modal -->
+  <div class="modal-overlay hidden" id="modal-commitment">
+    <div class="modal-card">
+      <h3>Nueva Obligación</h3>
+      <div class="form-group">
+        <label for="cmt-name">Descripción</label>
+        <input type="text" id="cmt-name" class="form-control" placeholder="Ej. Seguro de Auto">
+      </div>
+      <div class="form-group">
+        <label for="cmt-amount">Monto Obligado</label>
+        <input type="number" id="cmt-amount" class="form-control" value="150">
+      </div>
+      <div class="form-group">
+        <label for="cmt-due">Fecha de Vencimiento</label>
+        <input type="date" id="cmt-due" class="form-control">
+      </div>
+      <div class="form-group">
+        <label for="cmt-priority">Prioridad</label>
+        <select id="cmt-priority" class="form-control">
+          <option value="high">Alta (Ineludible)</option>
+          <option value="medium">Media (Flexible)</option>
+          <option value="low">Baja (Opcional)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="cmt-type">Tipo</label>
+        <select id="cmt-type" class="form-control">
+          <option value="bill">Servicio / Factura</option>
+          <option value="debt">Deuda / Préstamo</option>
+          <option value="subscription">Suscripción</option>
+          <option value="installment">Cuota</option>
+          <option value="goal">Meta de Ahorro Especial</option>
+        </select>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-secondary btn-sm" id="btn-cmt-close">Cancelar</button>
+        <button class="btn btn-primary btn-sm" id="btn-cmt-save">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Category Modal -->
+  <div class="modal-overlay hidden" id="modal-category">
+    <div class="modal-card">
+      <h3>Nueva Categoría</h3>
+      <div class="form-group">
+        <label for="cat-name">Nombre</label>
+        <input type="text" id="cat-name" class="form-control" placeholder="Ej. Delivery, Gimnasio">
+      </div>
+      <div class="form-group">
+        <label for="cat-type">Tipo</label>
+        <select id="cat-type" class="form-control">
+          <option value="expense">Gasto (-)</option>
+          <option value="income">Ingreso (+)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="cat-priority">Prioridad por Defecto</label>
+        <select id="cat-priority" class="form-control">
+          <option value="medium">Media</option>
+          <option value="high">Alta</option>
+          <option value="low">Baja</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="cat-color">Color Visual</label>
+        <input type="color" id="cat-color" class="form-control" value="#2563EB">
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-secondary btn-sm" id="btn-cat-close">Cancelar</button>
+        <button class="btn btn-primary btn-sm" id="btn-cat-save">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Advice Modal -->
+  <div class="modal-overlay hidden" id="modal-ai-advice">
+    <div class="modal-card">
+      <div class="modal-ai-header" style="display: flex; gap: 12px; align-items: center; margin-bottom: 16px; border-bottom: 1px solid var(--border-glow); padding-bottom: 12px;">
+        <span class="ai-avatar" style="font-size: 28px;">🤖</span>
+        <div>
+          <h3 style="margin-bottom: 2px; font-size: 16px;">Consejo Financiero IA</h3>
+          <span class="ai-status" style="font-size: 11px; color: var(--text-muted);">Asistente Faro especializado</span>
+        </div>
+      </div>
+      
+      <div class="ai-advice-content" id="aiAdviceContent" style="font-size: 13.5px; line-height: 1.6; color: var(--text-secondary); max-height: 300px; overflow-y: auto; padding-right: 4px;">
+        <!-- Rendered dynamically -->
+      </div>
+      
+      <div class="btn-group" style="margin-top: 20px;">
+        <button class="btn btn-primary" id="btn-advice-close">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simulator Modal (FAB) -->
+  <div class="modal-overlay hidden" id="modal-simulator">
+    <div class="modal-card">
+      <h3>🔮 Simulador — ¿Qué pasa si...?</h3>
+      <p class="card-desc" style="font-size: 12px; color: var(--text-muted); margin-bottom: 18px;">Simulá el impacto de una decisión financiera en tu disponible proyectado.</p>
+      
+      <div class="form-group">
+        <label for="sim-desc">Concepto / Compra</label>
+        <input type="text" id="sim-desc" class="form-control" placeholder="Ej. Cambio de Computadora">
+      </div>
+
+      <div class="form-group">
+        <label for="sim-amount">Monto estimado</label>
+        <div class="input-with-suffix">
+          <input type="number" id="sim-amount" class="form-control" value="1200" min="0">
+          <span class="suffix-label" id="sim-currency-lbl">USD</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="sim-date">Fecha de Gasto</label>
+        <input type="date" id="sim-date" class="form-control">
+      </div>
+
+      <button class="btn btn-primary btn-block" id="btn-run-simulation">Ejecutar Simulación</button>
+
+      <!-- Simulation results (inline inside modal) -->
+      <div class="hidden" id="simulationResultCard" style="margin-top: 20px;">
+        <div class="sim-metrics">
+          <div class="sim-metric-box">
+            <span class="sim-metric-lbl">Disponible Hoy</span>
+            <span class="sim-metric-val" id="sim-res-disp-now">$0.00</span>
+          </div>
+          <div class="sim-metric-box">
+            <span class="sim-metric-lbl">Proyección Mínima</span>
+            <span class="sim-metric-val" id="sim-res-disp-min">$0.00</span>
+          </div>
+        </div>
+
+        <div class="sim-alert-box alert-card" id="sim-alert-box" style="margin-top: 12px;">
+          <div class="alert-icon" id="sim-alert-icon">⚠️</div>
+          <div class="alert-body">
+            <h5 class="alert-title" id="sim-alert-title">Advertencia de Tensión</h5>
+            <p class="alert-desc" id="sim-alert-desc"></p>
+          </div>
+        </div>
+        
+        <button class="btn btn-secondary btn-block btn-sm" id="btn-close-simulation" style="margin-top: 14px;">Limpiar Simulación</button>
+      </div>
+
+      <div class="btn-group" style="margin-top: 18px;">
+        <button class="btn btn-secondary" id="btn-sim-close">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Registrar Pago -->
+  <div class="modal-overlay hidden" id="modal-pago">
+    <div class="modal-card">
+      <h3>💳 Registrar Pago</h3>
+      <p class="card-desc" id="pago-expense-name" style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;"></p>
+
+      <div class="form-group">
+        <label for="pago-amount">Monto a pagar</label>
+        <div class="input-with-suffix">
+          <input type="number" id="pago-amount" class="form-control" min="0" step="0.01">
+          <span class="suffix-label" id="pago-currency-lbl">USD</span>
+        </div>
+        <small class="helper-text" id="pago-remaining-hint">Saldo pendiente: $0.00</small>
+      </div>
+
+      <div class="form-group">
+        <label for="pago-method">Método de pago</label>
+        <select id="pago-method" class="form-control">
+          <option value="transfer">🏦 Transferencia bancaria</option>
+          <option value="debit">💳 Débito automático</option>
+          <option value="cash">💵 Efectivo</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="pago-account">Desde qué cuenta</label>
+        <select id="pago-account" class="form-control">
+          <!-- Populated dynamically -->
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="pago-date">Fecha del pago</label>
+        <input type="date" id="pago-date" class="form-control">
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-secondary btn-sm" id="btn-pago-close">Cancelar</button>
+        <button class="btn btn-primary btn-sm" id="btn-pago-save">Confirmar Pago</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Modal (movido desde navbar) -->
+  <div class="modal-overlay hidden" id="modal-chat">
+    <div class="modal-card modal-chat-card">
+      <div class="modal-chat-header">
+        <h3>Chat FARO</h3>
+        <button class="btn-chat-close" id="btn-chat-close" title="Cerrar">✕</button>
+      </div>
+      <div class="chat-container modal-chat-body">
+        <div class="chat-history" id="chatHistory">
+          <div class="msg msg-bot">
+            <div class="msg-bubble">
+              Hola, soy el asistente de <strong>FARO</strong>. Registra un movimiento de forma natural.
+              <br><br>
+              <em>Ejemplos:</em><br>
+              • "Gasté 18 USD en comida"<br>
+              • "Cobré 2500 USD de salario"<br>
+              • "Compré café por 4.5 USD"
+            </div>
+          </div>
+        </div>
+
+        <div class="confirm-card hidden" id="chatConfirmCard">
+          <div class="confirm-card-header">
+            <div class="confirm-icon">🧠</div>
+            <div class="confirm-title-area">
+              <h4>Movimiento Detectado</h4>
+              <p>Verifica y confirma el impacto</p>
+            </div>
+          </div>
+          <div class="confirm-details">
+            <div class="confirm-row">
+              <span class="confirm-label">Tipo</span>
+              <span class="confirm-val" id="confirm-type">Gasto (-)</span>
+            </div>
+            <div class="confirm-row">
+              <span class="confirm-label">Monto</span>
+              <span class="confirm-val highlight-val" id="confirm-amount">$18.00 USD</span>
+            </div>
+            <div class="confirm-row">
+              <span class="confirm-label">Categoría</span>
+              <span class="confirm-val" id="confirm-category">Comida</span>
+            </div>
+            <div class="confirm-row">
+              <span class="confirm-label">Cuenta Origen</span>
+              <span class="confirm-val" id="confirm-account">Banco Principal</span>
+            </div>
+          </div>
+          <div class="impact-projection-box">
+            <span class="impact-label">Disponible proyectado:</span>
+            <div class="impact-values">
+              <span class="old-val" id="confirm-old-disp">$1,400.00</span>
+              <span class="impact-arrow">→</span>
+              <span class="new-val text-green" id="confirm-new-disp">$1,382.00</span>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-secondary btn-sm" id="btn-confirm-cancel">Descartar</button>
+            <button class="btn btn-primary btn-sm" id="btn-confirm-save">Confirmar y Guardar</button>
+          </div>
+        </div>
+
+        <div class="chat-input-bar">
+          <input type="text" id="chatInput" placeholder="Escribe un gasto o ingreso..." autocomplete="off">
+          <button id="chatSendBtn" class="btn-send">
+            <svg viewBox="0 0 24 24" width="24" height="24">
+              <path fill="currentColor" d="M2,21L23,12L2,3V10L17,12L2,14V21Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </div> <!-- Ends .app-container (Modals moved inside) -->
+
+  <!-- JS Code File -->
+  <script src="app.js"></script>
+</body>
+</html>
